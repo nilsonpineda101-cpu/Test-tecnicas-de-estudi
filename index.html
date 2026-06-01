@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Descubre tu técnica de estudio ideal</title>
+
+<style>
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+background:#f3f7fc;
+padding:16px;
+color:#1f2937;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:#fff;
+border-radius:20px;
+padding:20px;
+box-shadow:0 4px 20px rgba(0,0,0,.08);
+}
+
+h1{
+text-align:center;
+color:#234;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+margin:10px 0 20px;
+color:#666;
+line-height:1.5;
+}
+
+.progress{
+height:10px;
+background:#e5e7eb;
+border-radius:999px;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+.progress-bar{
+height:100%;
+width:14%;
+background:#4a90e2;
+transition:.4s;
+}
+
+.question{
+display:none;
+animation:fade .3s;
+}
+
+.question.active{
+display:block;
+}
+
+.question h3{
+margin-bottom:15px;
+line-height:1.4;
+}
+
+.option{
+display:block;
+padding:14px;
+margin:10px 0;
+border:2px solid #e5e7eb;
+border-radius:12px;
+cursor:pointer;
+transition:.2s;
+}
+
+.option:hover{
+background:#f8fbff;
+border-color:#4a90e2;
+}
+
+.option input{
+margin-right:10px;
+}
+
+.nav{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+gap:10px;
+}
+
+button{
+flex:1;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#4a90e2;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.result{
+display:none;
+margin-top:20px;
+padding:20px;
+border-radius:16px;
+background:#eef6ff;
+border-left:5px solid #4a90e2;
+}
+
+.tech{
+font-size:24px;
+font-weight:bold;
+color:#1d4ed8;
+margin:10px 0;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Descubre tu técnica de estudio ideal</h1>
+
+<p class="subtitle">
+Responde las siguientes preguntas según tus hábitos y preferencias de estudio.
+Al finalizar recibirás una recomendación personalizada sobre la técnica que mejor se adapta a tu forma de aprender.
+</p>
+
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+
+<form id="quiz"></form>
+
+<div class="nav">
+<button id="prev" type="button">Anterior</button>
+<button id="next" type="button">Siguiente</button>
+</div>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+const preguntas = [
+
+[
+"¿Cómo prefieres aprender información nueva?",
+["Estudiando en períodos cortos y concentrados con pequeños descansos entre cada sesión.",1],
+["Utilizando diagramas, esquemas o representaciones visuales para conectar ideas y conceptos.",2],
+["Tomando apuntes organizados que me permitan resumir y clasificar la información.",3],
+["Repasando preguntas y respuestas para comprobar cuánto recuerdo.",4]
+],
+
+[
+"¿Qué estrategia te ayuda más a mantener la concentración cuando estudias?",
+["Dividir el tiempo de estudio en bloques cortos con descansos programados.",1],
+["Crear esquemas o representaciones visuales que relacionen conceptos importantes.",2],
+["Escribir resúmenes y organizar mis apuntes.",3],
+["Resolver ejercicios, preguntas o cuestionarios para mantenerme activo.",5]
+],
+
+[
+"Cuando no entiendes un tema, normalmente...",
+["Intento explicarlo con palabras sencillas, como si estuviera enseñándoselo a otra persona.",7],
+["Lo repaso nuevamente después de algunos días para reforzar mi comprensión.",6],
+["Reorganizo mis apuntes para identificar mejor las ideas principales.",3],
+["Lo represento mediante diagramas o esquemas visuales.",2]
+],
+
+[
+"¿Cómo prefieres prepararte para una evaluación o examen?",
+["Utilizando tarjetas de estudio con preguntas y respuestas para repasar conceptos.",4],
+["Realizando simulacros o pruebas para evaluar mis conocimientos.",5],
+["Repasando el contenido varias veces a lo largo de diferentes días.",6],
+["Organizando sesiones de estudio en bloques cortos con descansos.",1]
+],
+
+[
+"¿Cuál de estas descripciones se parece más a tu forma de estudiar?",
+["Aprendo mejor cuando puedo visualizar relaciones entre conceptos e ideas.",2],
+["Prefiero mantener mis apuntes organizados y estructurados.",3],
+["Me gusta comprobar constantemente cuánto he aprendido.",5],
+["Prefiero estudiar poco a poco y de forma constante durante varios días.",6]
+],
+
+[
+"¿Qué situación te hace sentir que realmente estás aprendiendo?",
+["Completar objetivos en sesiones cortas y productivas.",1],
+["Recordar rápidamente conceptos importantes mediante actividades de memoria.",4],
+["Comprobar que puedo responder preguntas sin ayuda.",5],
+["Ser capaz de explicar claramente el tema a otra persona.",7]
+],
+
+[
+"¿Cómo recuerdas mejor la información a largo plazo?",
+["Relacionando conceptos mediante diagramas, esquemas o representaciones visuales.",2],
+["Utilizando tarjetas de estudio con preguntas y respuestas para practicar conceptos importantes.",4],
+["Repasando el mismo contenido en distintos momentos y días para fortalecer la memoria.",6],
+["Explicando el tema con palabras sencillas como si fueras quien lo enseña.",7]
+]
+
+];
+
+const tecnicas = {
+
+1:[
+"Técnica Pomodoro",
+"Tu perfil indica que mantienes mejor la concentración cuando trabajas en períodos cortos y organizados, alternando momentos de estudio y descanso.",
+"Prueba estudiar durante 25 minutos y descansar 5 minutos antes de continuar."
+],
+
+2:[
+"Mapas Mentales",
+"Aprendes mejor cuando puedes visualizar conexiones entre conceptos y organizar la información de forma gráfica.",
+"Utiliza colores, flechas y palabras clave para relacionar ideas principales y secundarias."
+],
+
+3:[
+"Método Cornell",
+"Tu forma de estudiar muestra preferencia por la organización y la estructuración de la información.",
+"Divide tus apuntes en secciones para notas, palabras clave y un resumen final."
+],
+
+4:[
+"Flashcards",
+"La práctica activa mediante preguntas y respuestas favorece tu aprendizaje y memoria.",
+"Utiliza tarjetas físicas o digitales para repasar conceptos importantes."
+],
+
+5:[
+"Autoevaluación",
+"Obtienes mejores resultados cuando verificas constantemente cuánto has aprendido.",
+"Haz simulacros, cuestionarios o ejercicios antes de cada evaluación."
+],
+
+6:[
+"Aprendizaje Espaciado",
+"Tu memoria se fortalece cuando distribuyes el estudio a lo largo del tiempo en lugar de hacerlo todo en una sola sesión.",
+"Programa repasos en diferentes días para consolidar la información."
+],
+
+7:[
+"Método Feynman",
+"Comprendes mejor los temas cuando puedes explicarlos de forma sencilla y clara.",
+"Intenta enseñar lo aprendido a otra persona utilizando palabras simples."
+]
+
+};
+
+const quiz = document.getElementById("quiz");
+
+preguntas.forEach((p,i)=>{
+
+let div = document.createElement("div");
+
+div.className = "question" + (i===0 ? " active" : "");
+
+div.innerHTML =
+`<h3>${i+1}. ${p[0]}</h3>` +
+
+p.slice(1).map(o =>
+
+`<label class="option">
+<input type="radio" name="q${i}" value="${o[1]}">
+${o[0]}
+</label>`
+
+).join("");
+
+quiz.appendChild(div);
+
+});
+
+let actual = 0;
+
+const qs = document.querySelectorAll(".question");
+
+function actualizar(){
+
+qs.forEach((q,i)=>
+q.classList.toggle("active",i===actual)
+);
+
+document.getElementById("bar").style.width =
+((actual+1)/7*100)+"%";
+
+document.getElementById("prev").disabled =
+actual===0;
+
+document.getElementById("next").textContent =
+actual===6 ? "Ver resultado" : "Siguiente";
+
+}
+
+actualizar();
+
+document.getElementById("prev").onclick = () => {
+
+if(actual>0){
+actual--;
+actualizar();
+}
+
+};
+
+document.getElementById("next").onclick = () => {
+
+const sel =
+document.querySelector(`input[name="q${actual}"]:checked`);
+
+if(!sel){
+alert("Selecciona una respuesta.");
+return;
+}
+
+if(actual<6){
+actual++;
+actualizar();
+return;
+}
+
+const respuestas =
+document.querySelectorAll("input:checked");
+
+let freq = {
+1:0,2:0,3:0,4:0,5:0,6:0,7:0
+};
+
+respuestas.forEach(r=>{
+freq[r.value]++;
+});
+
+let ganador =
+Object.keys(freq).reduce((a,b)=>
+freq[a] > freq[b] ? a : b
+);
+
+document.getElementById("result").style.display = "block";
+
+document.getElementById("result").innerHTML = `
+<h2>Resultado</h2>
+
+<div class="tech">${tecnicas[ganador][0]}</div>
+
+<p><strong>¿Por qué se recomienda?</strong><br>
+${tecnicas[ganador][1]}</p>
+
+<br>
+
+<p><strong>Sugerencia práctica:</strong><br>
+${tecnicas[ganador][2]}</p>
+`;
+
+window.scrollTo({
+top:document.body.scrollHeight,
+behavior:"smooth"
+});
+
+};
+
+</script>
+
+</body>
+</html>
